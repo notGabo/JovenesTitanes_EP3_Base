@@ -1,0 +1,71 @@
+TORRE TITÁN - PROYECTO BASE EP3
+===============================
+
+Ejecución: clase cl.duoc.titanes.Launcher (o mvn javafx:run).
+Mientras no asignes tu implementación de TitanDAO, la ventana se abre
+y el área de mensajes indica que aún no hay una implementación asignada.
+
+
+ESTRUCTURA
+----------
+cl.duoc.titanes
+  Launcher, App              Inicio de la aplicación (no modificar).
+  model/                     Titan, Supernatural, Tecnologico, Patrullable (no modificar).
+  dao/                       TitanDAO y PersistenciaException (no modificar).
+  conexion/ConexionBD        Datos de conexión: COMPLETAR.
+  controller/MainController  Controlador de la ventana: asignar el DAO
+                             (marca "EP3"); no modificar el resto.
+resources/cl/duoc/titanes/view
+  main-view.fxml             Ventana principal (no modificar).
+pom.xml                      Agregar el conector JDBC (marca "EP3").
+scripts/                     titanes_mysql.sql y titanes_oracle.sql:
+                             ejecuta el de tu motor (no modificar).
+
+
+MODELO
+------
+Titan (abstracta)
+  int getId() / void setId(int id)                0 mientras no está almacenado.
+  String getAlias() / setAlias(String)            No nulo ni vacío.
+  int getEdad() / setEdad(int)                    Entre 13 y 22.
+  int getNivelEntrenamiento() / setNivelEntrenamiento(int) Entre 1 y 100.
+  String getTipo()                                "Supernatural" o "Tecnológico".
+  double calcularCostoMantenimiento()             Costo mensual de la Torre Titán en USD.
+  Los set lanzan IllegalArgumentException con un mensaje si el dato es inválido.
+
+Supernatural extends Titan implements Patrullable
+  Supernatural(String alias, int edad, int nivelEntrenamiento, String origenPoder,
+               boolean controlEstable, boolean disponiblePatrulla)
+  String getOrigenPoder() / setOrigenPoder(String)  No nulo ni vacío.
+  boolean isControlEstable() / setControlEstable(boolean)
+  boolean isDisponiblePatrulla() / setDisponiblePatrulla(boolean)
+  Costo: $25.000; +35% si el control de sus poderes aún no es estable (requiere contención).
+
+Tecnologico extends Titan
+  Tecnologico(String alias, int edad, int nivelEntrenamiento, boolean usaVehiculoPropio)
+  boolean isUsaVehiculoPropio() / setUsaVehiculoPropio(boolean)
+  Costo: $18.000; +30% si utiliza vehículo propio (como el Auto-T).
+
+Patrullable (interfaz)
+  boolean isDisponiblePatrulla()
+  void setDisponiblePatrulla(boolean)
+
+
+ACCESO A DATOS
+--------------
+TitanDAO (interfaz)
+  List<Titan> obtenerTodos()   Todos los titanes, cada uno como Supernatural o Tecnologico,
+                               con todos sus datos y su id.
+  void insertar(Titan t)       Guarda un titán nuevo (el id lo genera la BD).
+  void actualizar(Titan t)     Modifica el titán con el mismo id.
+  void eliminar(int id)        Elimina el titán con ese id.
+  Todas lanzan PersistenciaException si la operación no puede completarse.
+
+PersistenciaException(String mensaje)
+PersistenciaException(String mensaje, Throwable causa)
+  La ventana muestra getMessage() en el área de mensajes.
+
+ConexionBD
+  static Connection getConnection() throws SQLException
+  Entrega una conexión abierta con los datos URL, USUARIO y CLAVE.
+  Quien la utiliza debe cerrarla.
